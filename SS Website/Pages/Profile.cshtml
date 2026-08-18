@@ -1,0 +1,214 @@
+﻿@page "{userName}"
+@using SS_Website.ViewComponents
+@model SS_Website.Pages.ProfileModel
+@inject SS_Website.ViewComponents.ColorComponent RoleComponent
+@{
+
+    var user = Model.CurrentUser;
+    string roleClass = "";
+    string roleName = "";
+    if (user != null)
+    {
+        roleClass = await RoleComponent.GetNameColorClassAsync(user);
+        roleName = await RoleComponent.GetRoleNameAsync(user);
+    }
+}
+
+@if (User.IsInRole("Admin") || User.IsInRole("Moderator") || User.IsInRole("User"))
+{
+    <div class="container justify-content-evenly" style="margin-top: 80px; height: 60vh;">
+        <div class="row">
+            <div class="col">
+                <img class="rounded" src="@user!.ProfileUrl" alt="Alternate Text" style="width: 95px; height: 95px;" />
+                <div class="d-inline-grid align-top p-1" style="width: 70%">
+                    <div class="row flex-column">
+                        @if (!string.IsNullOrWhiteSpace(user.UserName))
+                        {
+                            <h2 class="align-text-top @roleClass">@user.DisplayName (@(user.IsCurrentlyBanned ? "BANNED" : roleName))</h2>
+                        }
+                        <div class="row row-cols-2 flex-column">
+                            <div class="col-6">
+                                @if (!string.IsNullOrWhiteSpace(user.MemberTitle))
+                                {
+                                    <h6 class="align-text-bottom">@user.MemberTitle</h6>
+                                }
+                                else
+                                {
+                                    <h6 class="align-text-bottom" style="visibility:hidden">HIDDEN</h6>
+                                }
+                            </div>
+                            <div class="col-6">
+                                <h6 class="align-text-bottom">Profile ID: @user.UserName</h6>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row mt-1" style="height: 66vh">
+            <div class="col-2 border border-secondary">
+                <div class="row p-2 ps-0 border-bottom border-secondary d-flex align-items-center">
+                    <p class="mb-0">Join Date: @user.JoinDate.ToString("dd/MM/yyyy")</p>
+                </div>
+                <div class="row p-2 ps-0 border-bottom border-secondary d-flex align-items-center">
+                    <p class="mb-0">Post Count: @user.PostCount</p>
+                </div>
+                <div class="row p-2 ps-0 border-bottom border-secondary d-flex align-items-center">
+                    <p class="mb-0">Reply count: @user.ReplyCount</p>
+                </div>
+                <div class="row p-2 ps-0 border-bottom border-secondary d-flex align-items-center">
+                    <p class="mb-0">Reputation: @user.Reputation</p>
+                </div>
+                <div class="row pt-2 d-flex align-items-center">
+                    <p class="mb-0 pb-2">Description: </p>
+                    <div class="border-top border-secondary border-opacity-10" style="max-height: 42vh; overflow-y: auto">
+                        <p class ="mb-0 pt-1 pb-1">
+                            @user.Description
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-8 ms-2 p-2 g-0 border border-secondary" style="max-height: 66vh; overflow-y: auto">
+                @foreach (var activity in Model.Activities)
+                {
+                    var activityRoleClass = await RoleComponent.GetNameColorClassAsync(Model.CurrentUser);
+                    string tagClass = "";
+
+                    bool isDeleted = false;
+
+                    if (activity.Type == "Topic")
+                    {
+                        isDeleted = activity.Topic?.IsDeleted ?? false;
+                    }
+                    else if (activity.Type == "Reply")
+                    {
+                        isDeleted = (activity.Reply?.IsDeleted ?? false) || (activity.Reply?.Topic?.IsDeleted ?? false);
+                    }
+
+                    bool isStaff = User.IsInRole("Admin") || User.IsInRole("Moderator");
+
+                    if (isDeleted && !isStaff)
+                    {
+                        continue;
+                    }
+
+                    if (activity.Type == "Topic")
+                    {
+                        tagClass = RoleComponent.GetTagColorClass(activity.Topic!.Tag!.Name);
+                    }
+
+                    <div class="card mb-1" style="width: 830px;">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                @(activity.Type == "Topic" ? "Topic: " : "Reply to: ")
+                                @activity.Topic!.Title
+                                @if (activity.Topic.IsDeleted)
+                                {
+                                    <span class="text-danger"> [DELETED]</span>
+                                }
+                                @if (activity.Reply != null && activity.Reply.IsDeleted)
+                                {
+                                    <span class="text-danger"> [DELETED]</span>
+                                }
+                            </h5>
+
+                            @* subtitle; username, tag, date *@
+                            <h6 class="card-subtitle mb-2">
+                                <a asp-page="/Profile"
+                                   asp-route-userName="@Model.CurrentUser!.UserName"
+                                   style="position: relative; z-index: 5;"
+                                   class="@activityRoleClass text-decoration-none">
+                                    @Model.CurrentUser!.DisplayName
+                                </a>
+
+                                @if (activity.Type == "Topic")
+                                {
+                                    <span>
+                                        • <span class="badge @tagClass">@activity.Topic!.Tag!.Name</span>
+                                    </span>
+                                }
+
+                                <span> • <span class="text-body-secondary">@activity.CreatedAt.ToString("dd/MM/yyyy HH:mm")</span></span>
+                            </h6>
+
+                            @* content preview *@
+                            @if (activity.Type == "Topic")
+                            {
+                                <p class="card-text">
+                                    @{
+                                        var clean = Model.RemoveQuotedLines(activity.Topic!.Content);
+                                        var preview = clean.Length > 150 ? clean.Substring(0, 150) + "..." : clean;
+                                    }
+                                    @if (activity.Topic!.IsDeleted)
+                                    {
+                                        <span class="text-danger">@preview</span>
+                                    }
+                                    else
+                                    {
+                                        @preview
+                                    }
+                                </p>
+                            }
+                            else
+                            {
+                                <p class="card-text">
+                                    @{
+                                        var clean = Model.RemoveQuotedLines(activity.Reply!.Content);
+                                        var preview = clean.Length > 150 ? clean.Substring(0, 150) + "..." : clean;
+                                    }
+                                    @if (activity.Reply!.IsDeleted)
+                                    {
+                                        <span class="text-danger">@preview</span>
+                                    }
+                                    else
+                                    {
+                                        @preview    
+                                    }
+                                </p>
+                            }
+
+                            @* locked *@
+                            @if (activity.Topic!.IsLocked)
+                            {
+                                <span class="badge bg-danger text-dark ms-2">Locked <i class="bi bi-lock-fill"></i></span>
+                            }
+
+                            @* stretched link *@
+                            @if (activity.Type == "Topic")
+                            {
+                                <a asp-page="/Post"
+                                   asp-route-id="@activity.Topic!.Id"
+                                   asp-route-slug="@activity.Topic!.Slug"
+                                   class="card-link stretched-link">
+                                </a>
+                            }
+                            else
+                            {
+                                <a asp-page="/Post"
+                                   asp-route-id="@activity.Reply!.TopicId"
+                                   asp-route-slug="@activity.Reply.Topic!.Slug"
+                                   asp-route-reply="@activity.Reply.Id"
+                                   class="card-link stretched-link">
+                                </a>
+                            }
+
+                        </div>
+                    </div>
+                }
+            </div>
+            @if (User.Identity?.Name == user.UserName)
+            {
+                <div class="col-1 ms-2 pt-2 g-0 border-0 text-center">
+                    <a href="/Settings/@user.UserName" class="btn btn-outline-secondary btn-secondary-hovered">Settings </a>   
+                </div>
+            }
+            else if (User.IsInRole("Admin") || User.IsInRole("Moderator"))
+            {
+                <div class="col-1 ms-2 pt-2 g-0 border-0 text-center">
+                    <a href="/Settings/@user.UserName" class="btn btn-outline-secondary btn-secondary-hovered w-100 mb-2">Settings </a>
+                    <a asp-page="/Moderator/UserBan" asp-route-username="@user.UserName" class="btn btn-outline-danger btn-danger-hovered w-100">Ban</a>
+                </div>
+            }
+        </div>
+    </div>
+}

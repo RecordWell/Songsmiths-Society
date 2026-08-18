@@ -1,0 +1,44 @@
+﻿@page
+@model SS_Website.Pages.StaffModel
+@{
+    ViewData["Title"] = "Staff List";
+}
+<div style="margin-top: 70px;">
+    <h1>@ViewData["Title"]</h1>
+    <hr/>
+    <div class="mt-2 border-1">
+        <h3 style="color:red">Administrators</h3>
+        @foreach (var staff in Model.Admins)
+        {
+            <a href="/Profile/@staff.UserName" class="card text-decoration-none p-2">
+                <div class="d-flex">
+                    <div class="col-1">
+                        <img src="@staff.ProfileUrl" alt="Avatar" class="rounded-1 me-2" style="width:75px; height:75px; object-fit:cover; vertical-align:middle;" />
+                    </div>
+                    <div class="col-11">
+                        <h4 class="card-subtitle" style="color:red">@staff.DisplayName</h4>
+                        <h6 class="card-subtitle text-secondary mt-1 pb-1">Join date: @staff.JoinDate.ToString("dd/MM/yyyy") • Reputation: @staff.Reputation</h6>
+                        <h6 class="card-subtitle text-light mt-1">@staff.MemberTitle</h6>
+                    </div>
+                </div>
+            </a>
+        }
+        <hr/>
+        <h3 style="color:deepskyblue">Moderators</h3>
+        @foreach (var staff in Model.Moderators)
+        {
+            <a href="/Profile/@staff.UserName" class="card text-decoration-none p-2">
+                <div class="d-flex">
+                    <div class="col-1">
+                        <img src="@staff.ProfileUrl" alt="Avatar" class="rounded-1 me-2" style="width:75px; height:75px; object-fit:cover; vertical-align:middle;" />
+                    </div>
+                    <div class="col-11">
+                        <h4 class="card-title" style="color:deepskyblue">@staff.DisplayName</h4>
+                        <h6 class="card-subtitle text-secondary mt-1 pb-1">Join date: @staff.JoinDate.ToString("dd/MM/yyyy") • Reputation: @staff.Reputation</h6>
+                        <h6 class="card-subtitle text-light mt-1">@staff.MemberTitle</h6>
+                    </div>
+                </div>
+            </a>
+        }
+    </div>
+</div>

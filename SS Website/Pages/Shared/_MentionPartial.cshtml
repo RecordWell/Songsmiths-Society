@@ -1,0 +1,18 @@
+﻿@model string
+@{
+    var existingContent = ViewData["OldContent"]?.ToString() ?? "";
+}
+<div class="position-relative target-mention-container">
+    <textarea id="@Model"
+              name="@Model"
+              class="form-control mention-input"
+              required
+              rows="5"
+              placeholder="Write your text...">@existingContent</textarea>
+
+    <div class="dropdown-menu show mention-dropdown"
+         style="position:absolute; display:none; z-index:9999;">
+    </div>
+</div>
+
+<script src="~/js/mentions.js"></script>

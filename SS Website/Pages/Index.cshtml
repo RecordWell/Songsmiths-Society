@@ -1,0 +1,86 @@
+﻿@page
+@using SS_Website.Models.ViewModels
+@using SS_Website.ViewComponents
+@model IndexModel
+@inject ColorComponent ColorComponent;
+@{
+    ViewData["Title"] = "Songsmiths Society";
+    var authVerifier = User.Identity?.IsAuthenticated != true ? "disabled" : "";
+}
+
+ @* Bootswatch Slate Theme / Razor Pages*@
+<div class="container" style="margin-top: 70px; width: 88%">
+    <div class="row flex-column">
+        @if(User.Identity?.IsAuthenticated == true)
+        {
+            <a asp-page="/Topics/Create" class="text-decoration-none">
+                <div class="form-control d-flex align-items-center"
+                     style="background-color: #1c1f23; cursor: pointer; height: 50px;">
+                    <span class="text-secondary"><i class="bi bi-plus-circle me-2"></i>Create a new topic...</span>
+                </div>
+            </a>
+        }
+        else
+        {
+            <input class="form-control" style="background-color: #1c1f23" id="disabledInput" type="text" placeholder="⚠️ Log in to make a post" disabled>
+        }
+    </div>
+    <div class="row flex-column mt-2">
+        <h1>Categories</h1>
+    </div>
+    <div class="container-fluid">
+        <div class="row mt-3">
+            <div class="col">
+                <a asp-page="/Index" asp-route-tag="General Discussion" class="btn btn-success me-2" type="button">General Discussion</a>
+                <a asp-page="/Index" asp-route-tag="Help and Support" class="btn btn-danger mx-2" type="button">Help & Support</a>
+                <a asp-page="/Index" asp-route-tag="Announcement" class="btn btn-info mx-2" type="button">Announcements</a>
+                <a asp-page="/Index" asp-route-tag="Suggestions" class="btn btn-warning mx-2" type="button">Suggestions</a>
+                <a asp-page="/Index" asp-route-tag="Others" class="btn btn-secondary mx-2" type="button">Others</a>
+                <a asp-page="/Index" class="btn btn-light mx-2" type="button">All</a>
+            </div>
+        </div>
+    </div>
+    <div class="row flex-column mt-4">
+        <h1>Latest Topics</h1>
+    </div>
+    <div class="rounded row p-2 navbar-nav-scroll" style="max-height: 72vh;">
+        @foreach (var post in Model.Topics)
+        {
+            var roleClass = await ColorComponent.GetNameColorClassAsync(post.User); // Get the role color class based on the user's role
+            var tagClass = ColorComponent.GetTagColorClass(post.Tag.Name); // Get the tag color class based on the tag name
+            <div class="card" style="width: 170vh;">
+                <div class="card-body">
+                    <h5 class="card-title">
+                    @if (post.IsPinned)
+                    {
+                        <span class="text-warning">@post.Title</span>
+                        <i class="bi bi-pin-angle-fill text-warning ms-1"></i>
+                    }
+                    else
+                    {
+                        @post.Title
+                    }
+                    </h5>
+                    <h6 class="card-subtitle mb-2">
+                        <a asp-page="/Profile" asp-route-userName="@post.User?.UserName" style="position: relative; z-index: 5;" class="@roleClass text-decoration-none">@post.User?.DisplayName</a>
+                        • <span class="badge @tagClass">@post.Tag.Name</span>
+                        • <span class="card-subtitle mb-2 text-body-secondary">@post.CreatedAt</span>
+                        • <span class="card-subtitle mb-2 text-body-secondary">@post.ViewCount <i class="bi bi-eye-fill"></i></span>
+                        @{var lastReply = post.Replies?.OrderByDescending(r => r.CreatedAt).FirstOrDefault();}
+                        • <span class="card-subtitle mb-2 text-body-secondary">Latest reply : @(lastReply != null ? lastReply.CreatedAt : "No replies yet")</span>
+                    </h6>
+                    <p class="card-text">
+                        @(post.Content.Length > 150 ? post.Content.Substring(0, 150) + "..." : post.Content)
+                    </p>
+                    <div class="col-auto d-flex align-items-center">
+                        @if(post.IsLocked)
+                        {
+                            <span class="badge bg-danger text-dark ms-2">Locked <i class="bi bi-lock-fill"></i></span>
+                        }
+                    </div>
+                    <a href="/Post/@post.Id/@post.Slug" class="card-link stretched-link" style="z-index: 1"></a>
+                </div>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,91 @@
+﻿@page
+@model SS_Website.Pages.AboutModel
+@{
+    ViewData["Title"] = "About Songsmiths Society";
+}
+<div style="margin-top: 70px;" class="col-8">
+    <h1>@ViewData["Title"]</h1>
+    <br />
+    <h5>Songsmiths Society, the home of guitarists those willing to be one.</h5>
+    <br /><hr /><br />
+    <h1>Introduction</h1>
+    <p>
+        We are a welcoming community centered around guitars where people can learn, share, and collaborate among fellow guitarists and people alike.
+        <br />
+        This page is where you can find all there is to know about the website and how things work around here.
+        <br />
+        Before we get started, please make sure to read the rules enforced in order to maintain a healthy and respectful community.
+    </p>
+    <br /><hr /><br />
+    <h1 id="about-rules">Rules</h1>
+    <ol >
+        <li class="ps-1"> Treat all members with respect. Harassment, bullying, personal attacks, hate speech, and discrimination are not allowed in any way or form. </li>
+        <li class="ps-1"> Avoid excessive replies, repeated text, emoji spam, mention spam, or any disruptive behavior.</li>
+        <li class="ps-1"> Do not post NSFW, graphic, illegal, or otherwise inappropriate content.</li>
+        <li class="ps-1"> This community is centered around guitars, use the appropriate tags if you wish to talk about something else.</li>
+        <li class="ps-1"> Do not share phishing links, malware, fraudulent offers, or attempt to deceive other members.</li>
+        <li class="ps-1"> Do not share anyone's personal information without their explicit consent, including real names, addresses, phone numbers, or private messages.</li>
+        <li class="ps-1"> You may promote content relevant to guitars, music production, songwriting, audio gear, or related music topics. Unrelated promotions require staff approval.</li>
+        <li class="ps-1"> Moderators and administrators will ALWAYS have the final say in enforcing rules and maintaining order.</li>
+        <li class="ps-1"> Not every situation can be covered by written rules. Staff may act against behavior that is harmful to the community even if it is not explicitly listed.</li>
+    </ol>
+    <p>Now that we have gotten that clear, let us begin with how the website works.</p>
+    <br /><hr /><br />
+    <h1>Getting started</h1>
+    <p>
+        You are free to explore the whole site without registering but your experience will be minimal. <br />
+        In order to have the full user experience, you'll have to <a href="/Register">create an account</a> or <a href="/Login">log in</a> (if you have an account already).<br />
+        With that complete, you are now a certified member of our community!
+    </p>
+    <br /><br />
+    <p>
+        Now that you have your own account, it is recommended that you customize your own <a href="/Profile/@Model.CurrentUser?.UserName">profile page</a> first to give your account a more unique look.<br/> 
+        In the <a href="/Index">home page</a>, on top, you should be able to see <a href="/Topics/Create">a card link</a> that'll allow you to make a topic. From there, you can initiate a conversation by filling up the fields with appropriate text. After submitting your topic, you will be taken to the very same post you submitted. <br />
+        In that page, you'll be able to see various buttons that are self-explanatory and not worth explaining.
+    </p>
+    <br /><hr /><br />
+    <h1>Making Guitar Tabs</h1>
+    <p>
+        If you want to create your very own ASCII tabs to share, to keep, or whatever it is you wish to do with it. You may head to the <a href="/Workshop/Guitar">Guitar Riff Workshop</a>.<br/>
+        From there, you will be greeted with buttons which are:
+            <br />
+            <button class="btn btn-sm btn-light">h</button>: Hammer-Ons
+            <br />
+            <button class="btn btn-sm btn-light">p</button>: Pull-Offs
+            <br />
+            <button class="btn btn-sm btn-light">b</button>: Bends
+            <br />
+            <button class="btn btn-sm btn-light">/</button>: Slide ups
+            <br />
+            <button class="btn btn-sm btn-light">\</button>: Slide downs
+            <br />
+            <button class="btn btn-sm btn-light">~</button>: Vibratos
+            <br />
+            <button class="btn btn-sm btn-light">|</button>: Bar Lines
+            <br />
+            <button class="btn btn-sm btn-light">&lt;</button>: Harmonic (Open)
+            <br />
+            <button class="btn btn-sm btn-light">&gt;</button>: Harmonic (Close)
+            <br />
+            <button class="btn btn-sm btn-light">P.M.</button>: Palm Mute
+            <br /><br />
+        Which aren't much use themselves as you can actually just type them down on your keyboard anyway, but the following buttons however. <br /> <br />
+            <button type="button" class="btn btn-sm btn-primary">+ Add Beat</button>
+            <button type="button" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i> Delete Beat</button>
+            <button type="button" class="btn btn-sm btn-success ms-auto">Save Riff</button>
+            <button type="button" class="btn btn-sm btn-info"><i class="bi bi-share"></i> Export to Text</button>
+            <button type="button" class="btn btn-sm btn-warning"><i class="bi bi-file-earmark-arrow-up"></i> Load from PC</button>
+            <br />
+        Are special as they are used to manage the tabs themselves.
+            <br /> <br />
+        After building your own tab, you can export it to ASCII format and click the <button type="button" class="btn btn-sm btn-outline-info">Copy to Clipboard</button> button, you may then display them in a format using [TAB] and [/TAB]
+            <div class="tab-ascii-view">
+e|-Then---they---will---be-----displayed---like---this--------------------------------
+B|------------------------------------------------7-8-10------------------------------
+G|----------------------7-8-10-------------7-8-10-------------------------------------
+D|---------------7-8-10--------7-8-10-------------------------------------------------
+A|--------7-8-10----------------------------------------------------------------------
+E|-7-8-10-----------------------------------------------------------------------------
+            </div>
+    </p>
+</div>

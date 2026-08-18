@@ -1,0 +1,100 @@
+﻿@page
+@using SS_Website.ViewComponents
+@model SS_Website.Pages.Moderator.DeletedPostsModel
+@inject SS_Website.ViewComponents.ColorComponent RoleComponent
+@{
+}
+<div class="row border border-secondary" style="margin-top: 70px; height: 40vh; overflow-y: auto">
+    <h2 class="mt-1">Deleted Topics</h2>
+    <div class="col">
+    @foreach (var topic in Model.DeletedTopics)
+    {
+        var user = topic.User;
+        var roleClass = await RoleComponent.GetNameColorClassAsync(topic.User);
+        var tagClass = RoleComponent.GetTagColorClass(topic.Tag.Name);
+
+        <div class="card m-2 mt-3 mb-3 p-3 align-content-center">
+            <h5 class="card-title">Topic: @topic.Title</h5>
+
+            @* subtitle; username, tag, date *@
+            <h6 class="card-subtitle mb-2">
+                <a asp-page="/Profile"
+                    asp-route-userName="@user.UserName"
+                    style="position: relative; z-index: 5;"
+                    class="@roleClass text-decoration-none">
+                    @user.DisplayName
+                </a>
+                <span>
+                    • <span class="badge @tagClass">@topic.Tag.Name</span>
+                </span>
+                <span> 
+                    • <span class="text-body-secondary">@topic.CreatedAt</span>
+                </span>
+            </h6>
+            <p class="card-text">
+                @{
+                    var clean = Model.RemoveQuotedLines(topic.Content);
+                    var preview = clean.Length > 150 ? clean.Substring(0, 150) + "..." : clean;
+                }
+                @preview
+            </p>
+            <div class="mt-1">
+                <form method="post" asp-page-handler="RestoreTopic" asp-route-id="@topic.Id" class="d-inline">
+                    <button class="btn btn-success btn-sm">Restore</button>
+                </form>
+
+                <form method="post" asp-page-handler="HardDeleteTopic" asp-route-id="@topic.Id" class="d-inline">
+                    <button class="btn btn-danger btn-sm">Delete Permanently</button>
+                </form>
+            </div>
+        </div>
+        }
+    </div>
+</div>
+<div class="row border border-secondary mt-1" style="margin-top: 70px; height: 40vh; overflow-y: auto">
+    <h2 class="mt-1">Deleted Replies</h2>
+    <div class="col">
+    @foreach (var reply in Model.DeletedReplies)
+    {
+        var user = reply.User;
+        var roleClass = await RoleComponent.GetNameColorClassAsync(reply.User);
+        var tagClass = RoleComponent.GetTagColorClass(reply.Topic.Tag.Name);
+
+        <div class="card m-2 mt-3 mb-3 p-3 align-content-center">
+            <h5 class="card-title">Reply to topic: @reply.Topic.Title</h5>
+
+            @* subtitle; username, tag, date *@
+            <h6 class="card-subtitle mb-2">
+                <a asp-page="/Profile"
+                   asp-route-userName="@user.UserName"
+                   style="position: relative; z-index: 5;"
+                   class="@roleClass text-decoration-none">
+                    @user.DisplayName
+                </a>
+                <span>
+                    • <span class="badge @tagClass">@reply.Topic.Tag.Name</span>
+                </span>
+                <span>
+                    • <span class="text-body-secondary">@reply.CreatedAt</span>
+                </span>
+            </h6>
+            <p class="card-text">
+                @{
+                    var clean = Model.RemoveQuotedLines(reply.Content);
+                    var preview = clean.Length > 150 ? clean.Substring(0, 150) + "..." : clean;
+                }
+                @preview
+            </p>
+            <div class="mt-1">
+                <form method="post" asp-page-handler="RestoreReply" asp-route-replyId="@reply.Id" class="d-inline">
+                    <button class="btn btn-success btn-sm">Restore</button>
+                </form>
+
+                <form method="post" asp-page-handler="HardDeleteReply" asp-route-replyId="@reply.Id" class="d-inline">
+                    <button class="btn btn-danger btn-sm">Delete Permanently</button>
+                </form>
+            </div>
+        </div>
+    }
+    </div>
+</div>

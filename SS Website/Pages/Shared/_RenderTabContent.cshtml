@@ -1,0 +1,31 @@
+﻿@model string
+
+@if (!string.IsNullOrEmpty(Model))
+{
+    var contentRenderer = ViewData["ContentRenderer"] as Func<string, string>
+                          ?? new Func<string, string>(x => x);
+
+    if (Model.Contains("[TAB]"))
+    {
+        var rawContent = Model.Replace("\r\n", "\n");
+        var segments = rawContent.Split(new string[] { "[TAB]", "[/TAB]" }, StringSplitOptions.None);
+
+        @for (int i = 0; i < segments.Length; i++)
+        {
+            if (i % 2 != 0)
+            {
+                <div class="my-2 position-relative">
+                    <textarea class="tab-ascii-view" readonly style="font-family: monospace; white-space: pre; width: 100%; overflow-x: auto;">@segments[i].Trim('\r', '\n')</textarea>
+                </div>
+            }
+            else if (!string.IsNullOrWhiteSpace(segments[i]))
+            {
+                <p class="text-white mb-1" style="white-space: pre-wrap;">@Html.Raw(contentRenderer(segments[i]))</p>
+            }
+        }
+    }
+    else
+    {
+        <p class="mt-2 text-white" style="white-space: pre-wrap;">@Html.Raw(contentRenderer(Model.Replace("\r\n", "\n")))</p>
+    }
+}

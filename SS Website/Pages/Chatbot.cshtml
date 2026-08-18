@@ -1,0 +1,53 @@
+﻿@page
+@model SS_Website.Pages.ChatbotModel
+@{
+    ViewData["Title"] = "AI Chat";
+}
+
+<div class="container" style="margin-top: 70px; max-width: 70%;">
+    <h2 class="mb-4 text-white">AI Chatbot</h2>
+
+    <div class="card bg-dark text-white border-secondary mb-3">
+        <div id="chat-box" class="card-body p-4" style="height: 450px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px;">
+            <div class="align-self-start bg-secondary rounded px-3 py-2" style="max-width: 75%;">
+                <h6 class="d-block text-warning">AI</h6>
+                <span style="white-space: pre-wrap;">Hello @Model.CurrentUser?.DisplayName! From theory to tone, there are no question unknown. I am your AI Chatbot specialized in guitars, guitarists, music theory, music production, songwriting, and audio gear. Ask away.</span>
+            </div>
+            @foreach (var message in Model.ChatHistory)
+            {
+                if (message.IsUser)
+                {
+                    <div class="align-self-end bg-primary rounded px-3 py-2" style="max-width: 75%;">
+                        <h6 class="d-block text-light text-end">@Model.CurrentUser?.DisplayName</h6>
+                        <span>@message.Text</span>
+                    </div>
+                }
+                else
+                {
+                    <div class="align-self-start bg-secondary rounded px-3 py-2" style="max-width: 75%;">
+                        <h6 class="d-block text-warning">AI</h6>
+                        <span style="white-space: pre-wrap;">@message.Text</span>
+                    </div>
+                }
+            }
+
+        </div>
+    </div>
+
+    <div class="input-group">
+        @Html.AntiForgeryToken()
+        <input type="hidden" id="user-display-name" value="@(Model.CurrentUser?.DisplayName ?? Model.CurrentUser?.UserName ?? "You")" />
+        <input type="text"
+               id="user-input"
+               class="form-control bg-dark text-white border-secondary"
+               placeholder="Type your message here..."
+               autocomplete="off"
+               required />
+        <button class="btn btn-primary" id="send-btn" type="button">Send</button>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/chatbot.js"></script>
+}
+

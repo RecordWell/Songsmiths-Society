@@ -1,0 +1,18 @@
+﻿@page
+@model ConfirmEmailModel
+@{
+    ViewData["Title"] = "Confirm Email";
+}
+
+<h1 style="margin-top: 75px;">@ViewData["Title"]</h1>
+<hr />
+<div class="row">
+    <div class="col-md-12">
+        <h3>
+            Thank you for confirming your email address. You can now <a asp-page="./Login">log in</a>.
+        </h3>
+    </div>
+</div>
+
+@* This page is displayed after the user clicks the email confirmation link sent to them during registration. 
+It confirms that their email address has been successfully verified, allowing them to log in to their account. *@

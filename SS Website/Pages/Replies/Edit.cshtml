@@ -1,0 +1,72 @@
+﻿@page "{id:int}"
+@using System.Text.Encodings.Web
+@model SS_Website.Pages.Replies.EditModel
+
+@{
+    ViewData["Title"] = "Edit";
+}
+
+<h1 style="margin-top: 70px">Edit Reply</h1>
+<hr />
+<div class="row">
+    <div class="col">
+        <form method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Reply.Id" />
+            <div class="form-group mb-2">
+                <label asp-for="Reply.Content" class="control-label"></label>
+                @await Html.PartialAsync("_MentionPartial", "Reply.Content", new ViewDataDictionary(ViewData) { { "OldContent", Model.Reply?.Content } })
+                <span asp-validation-for="Reply.Content" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-2">
+                <label asp-for="Reply.EditReason" class="control-label">Reason</label>
+                <input asp-for="Reply.EditReason" required class="form-control" />
+                <span asp-validation-for="Reply.EditReason" class="text-danger"></span>
+            </div>
+            <h5>Attachments</h5>
+
+            @if (Model.Reply?.Attachments.Any() == true)
+            {
+                <ul class="list-group mb-3">
+                    @foreach (var file in Model.Reply.Attachments)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <a href="@file.FilePath" target="_blank">@file.FileName</a>
+
+                            <button type="submit"
+                                    name="DeleteReplyAttachmentId"
+                                    value="@file.Id"
+                                    class="btn btn-sm btn-danger"
+                                    formnovalidate>
+                                Delete
+                            </button>
+                        </li>
+                    }
+                </ul>
+            }
+
+            <label class="form-label">Add new attachments</label>
+            <input asp-for="ReplyAttachments" type="file" class="form-control" multiple accept="audio/*, .json, application/json" />
+            <hr class="border-secondary my-3" />
+            <div class="form-group mt-2">
+                <input type="submit" value="Save" class="btn btn-primary me-2" />
+                <a class="btn btn-secondary" href="/Post/@Model.Reply?.TopicId#reply-@Model.Reply?.Id">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script src="~/js/mentions.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const errorMsg = "@Html.Raw(JavaScriptEncoder.Default.Encode(TempData["ErrorMessage"]?.ToString() ?? ""))";
+
+            if (errorMsg) {
+                showToast(errorMsg, "danger");
+            }
+        });
+    </script> 
+}

@@ -1,0 +1,35 @@
+﻿@page "{username}"
+@model SS_Website.Pages.Moderator.UserBanModel
+@{
+}
+
+<h2 style="margin-top: 70px;">Ban User</h2>
+
+<div class="card p-3">
+    <h4>@Model.TargetUser!.UserName (@Model.TargetUser.DisplayName)</h4>
+
+    <form method="post" asp-page-handler="Ban">
+        <input type="hidden" name="username" value="@Model.TargetUser.UserName" />
+
+        <div class="mb-3">
+            <label class="form-label">Ban Reason</label>
+            <textarea name="reason" class="form-control" rows="3"></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Ban Until (optional)</label>
+            <input type="datetime-local" name="banUntil" class="form-control" />
+            <small class="text-muted">Leave empty for a permanent ban</small>
+        </div>
+
+        <button type="submit" class="btn btn-danger">Ban User</button>
+    </form>
+
+    <hr />
+
+    <form method="post" asp-page-handler="Unban">
+        <input type="hidden" name="username" value="@Model.TargetUser.UserName" />
+        <button type="submit" class="btn btn-secondary">Unban User</button>
+    </form>
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+</div>

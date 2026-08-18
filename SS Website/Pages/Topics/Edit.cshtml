@@ -1,0 +1,86 @@
+﻿@page "{id:int}"
+@using System.Text.Encodings.Web
+@model SS_Website.Pages.Topics.EditModel
+
+@{
+    ViewData["Title"] = "Edit";
+}
+
+<h1 style="margin-top: 70px">Edit Topic</h1>
+<hr />
+<div class="row">
+    <div class="col">
+        <form method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Topic.Id" />
+            
+            <div class="form-group mb-2">
+                <label asp-for="Topic.Title" class="control-label"></label>
+                <input asp-for="Topic.Title" class="form-control" />
+                <span asp-validation-for="Topic.Title" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-2">
+                <label asp-for="Topic.TagId" class="control-label">Tag</label>
+                <select asp-for="Topic.TagId" class="form-control" asp-items="ViewBag.TagId"></select>
+            </div>
+            <div class="form-group mb-2">
+                <label asp-for="Topic.Content" class="control-label"></label>
+                @await Html.PartialAsync("_MentionPartial", "Topic.Content", new ViewDataDictionary(ViewData) { { "OldContent", Model.Topic?.Content } })
+                <span asp-validation-for="Topic.Content" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-2">
+                <label asp-for="Topic.EditReason" class="control-label">Reason</label>
+                <input asp-for="Topic.EditReason" class="form-control" />
+                <span asp-validation-for="Topic.EditReason" class="text-danger"></span>
+            </div>
+
+            <h5>Attachments</h5>
+
+            @if (Model.Topic?.TopicAttachments?.Any() ?? false)
+            {
+                <ul class="list-group mb-3">
+                    @foreach (var file in Model.Topic.TopicAttachments)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <a href="@file.FilePath" target="_blank">@file.FileName</a>
+
+                            <button type="submit"
+                                    name="DeleteAttachmentId"
+                                    value="@file.Id"
+                                    class="btn btn-sm btn-danger"
+                                    formnovalidate>
+                                Delete
+                            </button>
+                        </li>
+                    }
+                </ul>
+            }
+            <label class="form-label">Add new attachments</label>
+            <input asp-for="NewAttachments" type="file" class="form-control" multiple accept="audio/*, .json, application/json" />
+            <hr class="border-secondary my-3" />
+            <div class="d-flex form-group mb-2">
+                <input type="submit" value="Save" class="btn btn-primary" />
+                <a class="btn btn-secondary ms-2" href="/Post/@Model.Topic.Id/@Model.Topic.Slug">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script src="~/js/mentions.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const errorMsg = "@Html.Raw(JavaScriptEncoder.Default.Encode(TempData["ErrorMessage"]?.ToString() ?? ""))";
+
+            if (errorMsg) {
+                showToast(errorMsg, "danger");
+            }
+        });
+    </script>
+}
+

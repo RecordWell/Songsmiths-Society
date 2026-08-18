@@ -1,0 +1,100 @@
+﻿@{
+    var color = User.IsInRole("Admin") ? "red"
+              : User.IsInRole("Moderator") ? "deepskyblue"
+              : null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Home</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.2/dist/slate/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/SS_Website.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"> @* Bootstrap icons *@
+
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg bg-dark fixed-top" data-bs-theme="dark">
+            <div class="container-fluid">
+                <a class="navbar-brand p-1 pt-2 pe-2" href="/Index"><span><img class="pe-1" style="max-height:50px; max-width:50px" src="~/assets/images/logo/logo.png" /></span>Songsmiths Society</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarColor02" aria-controls="navbarColor02" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarColor02">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" href="/Index">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/Workshop/Guitar">Workshop</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/Chatbot">Chatbot</a>
+                        </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a asp-page="/Notifications" class="nav-link position-relative">
+                                    <i class="bi bi-bell"></i>
+                                    @if (Model is SS_Website.Pages.IndexModel indexModel && indexModel.UnreadCount > 0)
+                                    {
+                                        <span class="badge bg-danger position-absolute start-100 translate-middle">
+                                            @indexModel.UnreadCount
+                                        </span>
+                                    }
+                                </a>
+                            </li>
+                        }
+                        @if (color != null)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" href="/Moderator/Dashboard" style="color:@color">Mod Nav</a>
+                            </li>
+                        }
+                    </ul>
+                    <form class="d-flex" role="search" method="get" action="/Search">
+                        <div class="input-group" style="width: 100%;">
+                            <input type="search" name="q" class="form-control" value="@Context.Request.Query["q"]" placeholder="Search..." style="width: 50vh;">
+                            <select name="mode" class="form-select" style="width: 20vh;">
+                                <option value="topic" selected="@(Context.Request.Query["mode"] == "topic")">Titles</option>
+                                <option value="content" selected="@(Context.Request.Query["mode"] == "content")">Content</option>
+                                <option value="users" selected="@(Context.Request.Query["mode"] == "users")">Users</option>
+                            </select>
+                            <button class="btn btn-dark" type="submit">Search</button>
+                        </div>
+                    </form>
+                    <div class="navbar-nav ms-auto me-0 pe-0">
+                        @await Component.InvokeAsync("UserNav")
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container">
+        <main role="main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="footer border-top text-muted fixed-bottom pt-1 pb-2" style="background-color:#1c1f23; border-top:1px solid #1a1d21 !important;">
+        <div class="container text-end">
+            &copy; @DateTime.Now.Year - Songsmiths Society - <a asp-area="" asp-page="/Privacy" class="link-secondary link-offset-2 link-underline-opacity-0">Privacy</a> - <a asp-area="" asp-page="/About" class="link-secondary link-offset-2 link-underline-opacity-0">About</a> - <a asp-area="" asp-page="/Staff" class="link-secondary link-offset-2 link-underline-opacity-0">Staff</a>
+        </div>
+    </footer>
+
+    <div id="globalToastContainer" class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1100;"></div>
+
+    <form id="antiforgery-form" method="post">@Html.AntiForgeryToken()</form>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

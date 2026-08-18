@@ -1,0 +1,57 @@
+﻿@page
+@model SS_Website.Pages.NotificationsModel
+@{
+    ViewData["Title"] = "Notifications";
+    bool hasUnread = Model.Notifications.Any(n => !n.IsRead);
+}
+
+<div class="container" style="margin-top: 70px; width: 88%">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="m-0">Notifications</h1>
+
+        @if (hasUnread)
+        {
+            @* This form targets our new custom OnPost action method *@
+            <form method="post" asp-page-handler="MarkAllRead">
+                <button type="submit" class="btn btn-sm btn-success">
+                    Mark all as read
+                </button>
+            </form>
+        }
+    </div>
+
+    @if (!Model.Notifications.Any())
+    {
+        <p class="text-secondary">You have no notifications.</p>
+    }
+    else
+    {
+        @foreach (var n in Model.Notifications)
+        {
+            <div class="alert @(n.IsRead ? "alert-primary" : "alert-secondary") mb-2">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        @if (!string.IsNullOrEmpty(n.Link))
+                        {
+                            <form method="post" asp-page-handler="LinkClick" asp-route-id="@n.Id" class="d-inline">
+                                <button type="submit" class="btn btn-link p-0 m-0 shadow-none border-0 text-decoration-none stretched-link align-baseline @(n.IsRead ? "text-secondary" : "text-primary fw-semibold")">
+                                    @n.Message
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="@(n.IsRead ? "text-secondary" : "text-primary fw-semibold")">@n.Message</span> <!-- Unused as far as I am aware -->
+                        }
+                        <span class="text-muted small"> • @n.CreatedAt.ToString("dd/MM/yyyy HH:mm")</span>
+                    </div>
+
+                    @if (!n.IsRead)
+                    {
+                        <span class="badge bg-primary">New</span>
+                    }
+                </div>
+            </div>
+        }
+    }
+</div>

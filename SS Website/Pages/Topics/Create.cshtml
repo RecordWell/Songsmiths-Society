@@ -1,0 +1,65 @@
+﻿@page
+@using System.Text.Encodings.Web
+@model SS_Website.Pages.Topics.CreateModel
+@{
+}
+<h2 style="margin-top: 70px">Create Topic</h2>
+<hr />
+<form method="post" enctype="multipart/form-data">
+    <div class="mb-2">
+        <label class="form-label">Title</label>
+        <input asp-for="Input.Title" class="form-control" />
+        <span asp-validation-for="Input.Title" class="text-danger"></span>
+    </div>
+
+    <div class="mb-2">
+        <label class="form-label">Tag</label>
+        <select asp-for="Input.TagId" class="form-select">
+            @foreach (var tag in Model.Tags)
+            {
+                if (tag.Name == "Announcement" && !(User.IsInRole("Admin") || User.IsInRole("Moderator")))
+                {
+                    <option value="@tag.Id" disabled>@tag.Name (restricted)</option>
+                }
+                else
+                {
+                    <option value="@tag.Id">@tag.Name</option>
+                }
+            }
+        </select>
+    </div>
+
+    <div class="mb-2">
+        <label class="form-label">Content</label>
+        @await Html.PartialAsync("_MentionPartial", "Input.Content")
+        <span asp-validation-for="Input.Content" class="text-danger"></span>
+    </div>
+
+    <div class="mb-2">
+        <label class="form-label">Attachments
+        @if (!(User.IsInRole("Admin") || User.IsInRole("Moderator")))
+        {
+            <span class="text-muted small">(Max 2 files allowed)</span>
+        }
+        </label>
+        <input asp-for="Input.Attachments" type="file" class="form-control" multiple accept="audio/*, .json, application/json" />
+        <span asp-validation-for="Input.Attachments" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Create Topic</button>
+</form>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script src="~/js/mentions.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const errorMsg = "@Html.Raw(JavaScriptEncoder.Default.Encode(TempData["ErrorMessage"]?.ToString() ?? ""))";
+
+            if (errorMsg) {
+                showToast(errorMsg, "danger");
+            }
+        });
+    </script>
+}

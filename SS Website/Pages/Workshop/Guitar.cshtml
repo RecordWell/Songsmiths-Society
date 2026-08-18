@@ -1,0 +1,54 @@
+﻿@page
+@model SS_Website.Workshop.IndexModel
+@{
+}
+
+<form method="post">
+    <div class="container-fluid mt-5 px-4" style="background-color: #121212; color: white; min-height: 100vh; padding-top: 20px; padding-bottom: 20px;">
+
+        <h2 class="mb-4">Riff Workshop</h2>
+
+        <div class="toolbar d-flex align-items-center gap-2 mb-3 p-2 bg-white rounded shadow-sm text-dark">
+            <button type="button" title="Hammer-On" class="btn btn-sm btn-light border" onclick="addModifier('h')">h</button>
+            <button type="button" title="Pull-Off" class="btn btn-sm btn-light border" onclick="addModifier('p')">p</button>
+            <button type="button" title="Bend" class="btn btn-sm btn-light border" onclick="addModifier('b')">b</button>
+            <button type="button" title="Slide Up" class="btn btn-sm btn-light border" onclick="addModifier('/')">/</button>
+            <button type="button" title="Slide Down" class="btn btn-sm btn-light border" onclick="addModifier('\\')">\</button>
+            <button type="button" title="Vibrato" class="btn btn-sm btn-light border" onclick="addModifier('~')">~</button>
+            <button type="button" title="Bar Line" class="btn btn-sm btn-light border" onclick="toggleBarLine()">|</button>
+            <button type="button" title="Harmonic (Open)" class="btn btn-sm btn-light border" onclick="addModifier('<')">&lt;</button>
+            <button type="button" title="Harmonic (Close)" class="btn btn-sm btn-light border" onclick="addModifier('>')">&gt;</button>
+            <button type="button" title="Palm Mute" class="btn btn-sm btn-light border" onclick="togglePalmMute()">P.M.</button>
+        <div class="vr mx-2"></div>
+            <button type="button" class="btn btn-sm btn-primary" onclick="addColumn()">+ Add Beat</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="deleteColumn()">
+                <i class="bi bi-trash"></i> Delete Beat
+            </button>
+            <button type="button" class="btn btn-sm btn-success ms-auto" onclick="saveRiff()">Save Riff</button>
+            <button type="button" class="btn btn-sm btn-info" onclick="exportToASCII()">
+                <i class="bi bi-share"></i> Export to Text
+            </button>
+            <input type="file" id="importFile" style="display: none;" accept=".json" onchange="handleFileSelect(event)" />
+            <button type="button" class="btn btn-sm btn-warning" onclick="document.getElementById('importFile').click()">
+                <i class="bi bi-file-earmark-arrow-up"></i> Load from PC
+            </button>
+        </div>
+
+        <div id="tab-grid-container" class="p-4 rounded border border-secondary overflow-auto" style="background-color: #1a1a1a;">
+            <div id="tab-grid">
+            </div>
+        </div>
+
+        <div class="mt-5 p-4 rounded" style="background-color: #000; border: 1px solid #333;">
+            <h5 class="text-info mb-3">ASCII Preview (Copy-Pasteable)</h5>
+            <div id="asciiOutput" class="tab-ascii-view" contenteditable="false"></div>
+            <button type="button" id="copyBtn" class="btn btn-sm btn-outline-info mt-2">Copy to Clipboard</button>
+        </div>
+
+        <input type="hidden" id="tabDataInput" name="TabDataJson" />
+    </div>
+</form>
+
+@section Scripts {
+    <script src="~/js/tabs.js" asp-append-version="true"></script>
+}

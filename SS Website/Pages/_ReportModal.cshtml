@@ -1,0 +1,90 @@
+﻿@using SS_Website.Models.ViewModels
+@model ReportViewModel
+
+<div class="modal fade" id="reportModal" tabindex="-1" aria-labelledby="reportModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="reportForm" onsubmit="return false;">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="reportModalLabel">Report Post</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <p>Select a reason for reporting this post:</p>
+
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="Reason" value="Delete Request" required>
+                        <label class="form-check-label">Delete request</label>
+                    </div>
+
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="Reason" value="Spam" required>
+                        <label class="form-check-label">Spam</label>
+                    </div>
+
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="Reason" value="Harassment">
+                        <label class="form-check-label">Harassment</label>
+                    </div>
+
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="Reason" value="Off-topic">
+                        <label class="form-check-label">Off-topic</label>
+                    </div>
+                    <hr />
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="Reason" value="Other">
+                        <label class="form-check-label">Custom reason</label>
+                    </div>
+
+                    <textarea id="modalCustomReason" class="form-control mt-3" name="CustomReason" placeholder="Optional details..." disabled></textarea>
+
+                    <input type="hidden" id="modalTopicId" name="TopicId" value="" />
+                    <input type="hidden" id="modalReplyId" name="ReplyId" value="" />
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" id="btnSubmitReport" class="btn btn-danger">Submit Report</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById("reportForm");
+        const textarea = document.getElementById("modalCustomReason");
+        const radioButtons = form.querySelectorAll('input[name="Reason"]');
+
+        function toggleTextarea() {
+            // Find the currently selected radio button
+            const selectedRadio = form.querySelector('input[name="Reason"]:checked');
+
+            if (selectedRadio && selectedRadio.value === "Other") {
+                textarea.disabled = false;
+                textarea.required = true; // Make it mandatory if "Other" is picked
+                textarea.focus();         // Automaticaly jumps the text cursor into it
+            } else {
+                textarea.disabled = true;
+                textarea.required = false;
+                textarea.value = "";      // Clears text if they switch away to another option
+            }
+        }
+
+        // Listen for selection changes on every radio button inside the group
+        radioButtons.forEach(radio => {
+            radio.addEventListener("change", toggleTextarea);
+        });
+
+        //Also run it when the Bootstrap modal resets/opens up to wipe previous selections safely
+        const myModal = document.getElementById('reportModal');
+        myModal.addEventListener('hidden.bs.modal', function () {
+            form.reset();
+            toggleTextarea();
+        });
+    });
+</script>

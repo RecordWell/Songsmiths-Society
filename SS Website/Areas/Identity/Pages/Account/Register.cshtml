@@ -1,0 +1,91 @@
+﻿@page "/Register"
+@model SS_Website.Areas.Identity.Pages.Account.RegisterModel
+
+<form asp-route-returnUrl="@Model.ReturnUrl" method="post" enctype="multipart/form-data"> @*id = registerForm*@
+    <div class="row">
+        <h1 class="pb-1" style="margin-top: 75px;">Register</h1>
+            <hr />
+            <div class="col-md-6">
+                <div class="form-group mb-2 d-flex">
+                    <div class="mt-1 pe-1">
+                        <img id="profilePreview" src="~/assets/images/avatars/Anonymous.png" alt="Profile Picture"
+                            style="width:75px; height:75px; object-fit:cover; cursor:pointer;" title="Click to change profile picture" />
+                        <input type="file" id="ProfilePhoto" name="Input.ProfilePhoto" accept="image/*" style="display:none;" />
+                        <span asp-validation-for="Input.ProfileUrl" class="text-danger"></span>
+                    </div>
+                    <div class="mt-1">
+                        <button type="button" id="removePhotoBtn" class="btn btn-danger btn-sm" style="visibility: hidden; user-select:none">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="row g-1 mb-1">
+                    <label asp-for="Input.DisplayName">Display Name</label>
+                    <input asp-for="Input.DisplayName" class="form-control-md p-2 rounded-2" aria-required="true" placeholder="Username" />
+                    <span asp-validation-for="Input.DisplayName" class="text-danger"></span>
+                </div>
+                <div class="row g-1 mb-1">
+                    <label asp-for="Input.Email">Email</label>
+                    <input asp-for="Input.Email" class="form-control-md p-2 rounded-2" autocomplete="email" aria-required="true" placeholder="Email" />
+                    <span asp-validation-for="Input.Email" class="text-danger"></span>
+                </div>
+                <div class="row g-1 mb-1">
+                    <label asp-for="Input.Password">Password</label>
+                    <input asp-for="Input.Password" class="form-control-md p-2 rounded-2" autocomplete="new-password" aria-required="true" placeholder="Password" />
+                    <span asp-validation-for="Input.Password" class="text-danger"></span>
+                </div>
+                <div class="row g-1 mb-1">
+                    <label asp-for="Input.ConfirmPassword">Confirm Password</label>
+                    <input asp-for="Input.ConfirmPassword" class="form-control-md p-2 rounded-2" autocomplete="new-password" aria-required="true" placeholder="Password" />
+                    <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-6 col-md-offset-2">
+                <section>
+                    <div class="row g-1 mb-1">
+                        <label asp-for="Input.Description">Description</label>
+                        <textarea asp-for="Input.Description" class="form-control col-2 rounded-2" aria-required="true" placeholder="Describe yourself" style="height:290px;"></textarea>
+                        <span asp-validation-for="Input.Description" class="text-danger"></span>
+                    </div>
+                    <button id="registerSubmit" type="submit" class="w-100 btn btn-lg btn-primary">Register</button>
+                    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+                </section>
+            </div>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const input = document.getElementById("ProfilePhoto");
+        const preview = document.getElementById("profilePreview");
+        const removeBtn = document.getElementById("removePhotoBtn");
+
+        const defaultAvatar = "/assets/images/avatars/Anonymous.png";
+
+        preview.addEventListener("click", () => input.click());
+
+        input.addEventListener("change", () => {
+            const file = input.files[0];
+            if (!file) 
+                return;
+
+            if (!file.type.startsWith("image/")) 
+                return;
+
+            const reader = new FileReader();
+            reader.onload = e => {
+                preview.src = e.target.result;
+                removeBtn.style.visibility = "visible";
+            };
+            reader.readAsDataURL(file);
+        });
+
+        removeBtn.addEventListener("click", () => {
+            input.value = "";
+            preview.src = defaultAvatar;
+            removeBtn.style.visibility = "hidden";
+        });
+    </script>
+
+}

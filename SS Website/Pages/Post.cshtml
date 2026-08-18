@@ -1,0 +1,407 @@
+﻿@page "{id:int}/{slug?}"
+@using System.Security.Claims
+@using SS_Website.Models.ViewModels
+@using SS_Website.ViewComponents
+@using System.Text.Encodings.Web
+@inject ColorComponent RoleComponent
+@model SS_Website.Pages.PostModel
+@{
+    var authVerifier = User.Identity?.IsAuthenticated != true ? "disabled" : "";
+    var roleClass = await RoleComponent.GetNameColorClassAsync(Model.Topic.User);
+    var tagClass = RoleComponent.GetTagColorClass(Model.Topic.Tag!.Name);
+    var index = 1;
+
+    var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var userVote = userId == null ? 0 : Model.Topic.GetUserVote(userId); 
+    var scrollToReply = HttpContext.Request.Query["reply"].FirstOrDefault();
+
+    var disableIfLocked = Model.Topic.IsLocked && !User.IsInRole("Admin") && !User.IsInRole("Moderator") ? "disabled" : "";
+
+    ViewData["OldContent"] = TempData["OldContent"]?.ToString() ?? "";
+}
+<div id="post-data" data-topic-id="@Model.Topic.Id"></div>
+
+<div class="container border border-secondary rounded" style="margin-top: 70px;">
+    <div class="row">
+        <div class="col g-0 p-3">
+            <h1>@Model.Topic.Title
+            @if (Model.Topic.IsLocked)
+            {
+                <span class="badge bg-danger text-dark">Locked <i class="bi bi-lock-fill"></i></span>
+            }
+            </h1>
+        </div>
+    </div>
+    <div class="row flex-row">
+        <div class="col-1 g-0 p-3 pt-0 justify-content-center d-flex">
+            <a asp-page="/Profile" asp-route-username="@Model.Topic.User!.UserName">
+                <img class="rounded" src="@Model.Topic.User!.ProfileUrl" alt="Alternate Text" style="width: 75px; height: 75px;" />
+            </a>
+        </div>
+        <div class="col-10 g-0 pb-2">
+            <h6><a class="text-decoration-none @roleClass" asp-page="/Profile" asp-route-username="@Model.Topic.User.UserName">@Model.Topic.User.DisplayName</a> • <span class="badge @tagClass">@Model.Topic.Tag.Name</span></h6>
+            <h6>@Model.Topic.User.MemberTitle</h6>
+            <h6>Post date: @Model.Topic.CreatedAt • <span>Views: @Model.Topic.ViewCount</span></h6>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col mt-0 m-2  p-2 border border-secondary rounded">
+            <div>
+                @if (Model.Topic.Content.Contains("[TAB]"))
+                {
+                    var rawTopicContent = Model.Topic.Content.Replace("\r\n", "\n");
+                    var topicSegments = rawTopicContent.Split(new string[] { "[TAB]", "[/TAB]" }, StringSplitOptions.None);
+                    @for (int i = 0; i < topicSegments.Length; i++)
+                    {
+                        if (i % 2 != 0)
+                        {
+                            <div class="my-2 position-relative">
+                                <div class="tab-ascii-view" contenteditable="false">@topicSegments[i].Trim('\r', '\n')</div>
+                            </div>
+                        }
+                        else if (!string.IsNullOrWhiteSpace(topicSegments[i]))
+                        {
+                            <p class="text-white mb-1" style="white-space: pre-wrap;">@Html.Raw(Model.RenderContent(topicSegments[i]))</p>
+                        }
+                    }
+                }
+                else
+                {
+                    <p class="text-white" style="white-space: pre-wrap;">@Html.Raw(Model.RenderContent(Model.Topic.Content.Replace("\r\n", "\n")))</p>
+                }
+            </div>
+            @if (Model.Topic.TopicAttachments.Any())
+            {
+                <hr />
+                    <h6>Attachments:</h6>
+                    @foreach (var file in Model.Topic.TopicAttachments)
+                    {
+                        var extension = System.IO.Path.GetExtension(file.FilePath).ToLowerInvariant();
+                        var isAudio = extension == ".mp3" || extension == ".wav" || extension == ".m4a" || extension == ".ogg";
+
+                        <div class="mb-2">
+                            @if (isAudio)
+                            {
+                                <div class="d-flex flex-column gap-1">
+                                    <span class="text-muted small"><i class="bi bi-music-note-beamed"></i> @file.FileName</span>
+                                    <audio controls class="w-100" style="max-width: 400px; height: 30px;">
+                                        <source src="@file.FilePath" type="audio/@extension.TrimStart('.')">
+                                        Your browser does not support the audio element.
+                                    </audio>
+                                </div>
+                            }
+                            else
+                            {
+                                <p class="mb-1">
+                                    <a href="@file.FilePath" download="@file.FileName" style="text-decoration:none"><i class="bi bi-file-earmark"></i> @file.FileName</a>
+                                </p>
+                            }
+                        </div>
+                    }
+            }
+        </div>
+        <div class="row mt-2 align-items-center justify-content-between">
+            @await Html.PartialAsync("_ReportModal", new ReportViewModel { TopicId = Model.Topic.Id })
+            <!-- Quote -->
+            <div class="col-auto d-flex align-items-center me-3">
+                <button class="btn btn-sm btn-info"
+                        onclick='quoteReply(@Html.Raw(Json.Serialize(Model.Topic.User.UserName)), @Html.Raw(Json.Serialize(Model.Topic.Content)))'
+                        @(authVerifier) @(disableIfLocked)>
+                    <i class="bi bi-chat-left-quote"></i>
+                </button>
+            </div>
+
+            <div class="col d-flex align-items-center">
+                <!-- Upvote -->
+                <button id="topic-like-btn"
+                        class="btn btn-sm border-0 ms-3 me-2 @(userVote == 1 ? "btn-success" : "btn-secondary")"
+                        onclick="voteTopic('Like')"
+                        @(authVerifier) @(disableIfLocked)>
+                    <i class="bi bi-hand-thumbs-up-fill"></i>
+                </button>
+
+                <!-- Score -->
+                <span id="topic-score" class="me-2" style="font-weight: bold; color:@(Model.Topic.Score > 0 ? "Lime" : Model.Topic.Score < 0 ? "Red" : "inherit")">
+                    @Model.Topic.Score
+                </span>
+
+                <!-- Downvote -->
+                <button id="topic-dislike-btn"
+                        class="btn btn-sm border-0 me-3 @(userVote == -1 ? "btn-danger" : "btn-secondary")"
+                        onclick="voteTopic('Dislike')"
+                        @(authVerifier) @(disableIfLocked)>
+                    <i class="bi bi-hand-thumbs-down-fill"></i>
+                </button>
+
+                @if (Model.Topic.UserId == User.FindFirstValue(ClaimTypes.NameIdentifier) || User.IsInRole("Admin") || User.IsInRole("Moderator"))
+                {
+                    <a asp-page="/Topics/Edit" asp-route-id="@Model.Topic.Id" class="btn btn-sm btn-warning">Edit</a>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(Model.Topic.EditReason))
+                {
+                    <span class="ms-3">Edited on @Model.Topic.EditedOn?.ToString("dd/MM/yyyy HH:mm") (reason: @Model.Topic.EditReason)</span>
+                }
+            </div>
+            <div class="col-auto d-flex align-items-center">
+                @if (User.IsInRole("Moderator") || User.IsInRole("Admin"))
+                {
+                    <form method="post" asp-page-handler="SoftDeleteTopic" class="d-inline me-3">
+                        <button class="btn btn-warning btn-sm">Delete Topic</button>
+                    </form>
+                    <form method="post" asp-page-handler="TogglePin" asp-route-id="@Model.Topic.Id" class="d-inline me-3">
+                        <button class="btn btn-sm @(Model.Topic.IsPinned ? "btn-success" : "btn-secondary")">
+                            @if (Model.Topic.IsPinned)
+                            {
+                                <i class="bi bi-pin-fill bg-success"></i>
+                            }
+                            else
+                            {
+                                <i class="bi bi-pin bg-secondary"></i>
+                            }
+                        </button>
+                    </form>
+
+                    @if (Model.Topic.IsLocked)
+                    {
+                        <form method="post" asp-page-handler="Unlock" class="d-inline">
+                            <button class="btn btn-sm btn-light">Unlock</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form method="post" asp-page-handler="Lock" class="d-inline">
+                            <button class="btn btn-sm btn-dark">Lock</button>
+                        </form>
+                    }
+                }
+            </div>
+            <div class="col-auto d-flex align-items-center">
+                <button class="btn btn-sm btn-danger"
+                        data-bs-topicid="@Model.Topic.Id"
+                        data-bs-replyid=""
+                        data-bs-toggle="modal"
+                        data-bs-target="#reportModal"
+                        @(authVerifier)>
+                    Report <i class="bi bi-megaphone-fill"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <hr />
+    <h4 class="mt-0">Replies: @Model.FilteredReplies.Count</h4>
+    @foreach (var reply in Model.FilteredReplies.OrderBy(r => r.CreatedAt))
+    {
+        var replyRoleClass = await RoleComponent.GetNameColorClassAsync(reply.User);
+        var userReplyVote = userId == null ? 0 : reply.GetUserVote(userId);
+
+        @await Html.PartialAsync("_ReportModal", new ReportViewModel { TopicId = Model.Topic.Id, ReplyId = reply.Id })
+
+        <div id="reply-@reply.Id" class="row border rounded mt-3 mb-3 m-1 pt-3 pb-3">
+            <div class="col-1 d-flex justify-content-center">
+                <a asp-page="/Profile" asp-route-username="@reply.User!.UserName">
+                    <img class="rounded" src="@reply.User!.ProfileUrl" alt="Avatar" style="width: 60px; height: 60px;" />
+                </a>
+            </div>
+            <div class="col-11">
+                <a class="text-decoration-none @roleClass" asp-page="/Profile" asp-route-username="@reply.User!.UserName">
+                    <strong class="@replyRoleClass">@reply.User.DisplayName</strong>
+                </a>
+                <span class="text-muted">
+                    • @reply.CreatedAt.ToString("dd MMM yyyy HH:mm") 
+                    • #@index 
+                    @if (reply.IsDeleted)
+                    {
+                        <span> • <a href="/Moderator/DeletedPosts" class="text-danger fw-bold" style="white-space: pre-wrap;">[DELETED REPLY]</a></span>
+                    }
+                </span>
+                @{
+                    index++;
+                }
+                <div>
+                    @if (reply.Content.Contains("[TAB]"))
+                    {
+                        var rawReplyContent = reply.Content.Replace("\r\n", "\n");
+                        var replySegments = rawReplyContent.Split(new string[] { "[TAB]", "[/TAB]" }, StringSplitOptions.None);
+                        @for (int i = 0; i < replySegments.Length; i++)
+                        {
+                            if (i % 2 != 0)
+                            {
+                                <div class="my-2 position-relative">
+                                    <div class="tab-ascii-view" contenteditable="false">@replySegments[i].Trim('\r', '\n')</div>
+                                </div>
+                            }
+                            else if (!string.IsNullOrWhiteSpace(replySegments[i]))
+                            {
+                                <p class="text-white mb-1" style="white-space: pre-wrap;">@Html.Raw(Model.RenderContent(replySegments[i]))</p>
+                            }
+                        }
+                    }
+                    else
+                    {
+                        <p class="mt-2 text-white" style="white-space: pre-wrap;">@Html.Raw(Model.RenderContent(reply.Content.Replace("\r\n", "\n")))</p>
+                    }
+                </div>
+            <hr />
+            @if (reply.Attachments.Any())
+            {
+                <div>
+                    <h6>Attachments:</h6>
+                    @foreach (var file in reply.Attachments)
+                    {
+                        var extension = System.IO.Path.GetExtension(file.FilePath).ToLowerInvariant();
+                        var isAudio = extension == ".mp3" || extension == ".wav" || extension == ".m4a" || extension == ".ogg";
+
+                        <div class="mb-2">
+                            @if (isAudio)
+                            {
+                                <div class="d-flex flex-column gap-1">
+                                    <span class="text-muted small"><i class="bi bi-music-note-beamed"></i> @file.FileName</span>
+                                    <audio controls class="w-100" style="max-width: 400px; height: 30px;">
+                                        <source src="@file.FilePath" type="audio/@extension.TrimStart('.')">
+                                        Your browser does not support the audio element.
+                                    </audio>
+                                </div>
+                            }
+                            else
+                            {
+                                <p class="mb-1">
+                                    <a href="@file.FilePath" download="@file.FileName" style="text-decoration:none"><i class="bi bi-file-earmark"></i> @file.FileName</a>
+                                </p>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+            <div class="row mt-2 align-items-center justify-content-between">
+                <div class="col d-flex align-items-center">
+                    <!-- Quote Reply -->
+                    <div class="col-auto d-flex align-items-center me-3">
+                        <button class="btn btn-sm btn-info"
+                                onclick='quoteReply(@Html.Raw(Json.Serialize(reply.User.UserName)), @Html.Raw(Json.Serialize(reply.Content)))'
+                                @(authVerifier) @(disableIfLocked)>
+                            <i class="bi bi-chat-left-quote"></i>
+                        </button>
+                    </div>
+
+                    <button id="reply-like-@reply.Id"
+                            class="btn btn-sm border-0 me-2 @(userReplyVote == 1 ? "btn-success" : "btn-secondary")"
+                            onclick="voteReply('ReplyLike', @(reply.Id))"
+                            @(authVerifier) @(disableIfLocked)>
+                        <i class="bi bi-hand-thumbs-up-fill"></i>
+                    </button>
+
+                    <!-- Reply Score -->
+                    <span id="reply-score-@reply.Id"
+                            style="font-weight:bold; color:@(reply.Score > 0 ? "lime" : reply.Score < 0 ? "red" : "inherit")">
+                        @reply.Score
+                    </span>
+
+
+                    <!-- Reply Downvote -->
+                    <button id="reply-dislike-@reply.Id"
+                            class="btn btn-sm border-0 ms-2 @(userReplyVote == -1 ? "btn-danger" : "btn-secondary")"
+                            onclick="voteReply('ReplyDislike', @(reply.Id))"
+                            @(authVerifier) @(disableIfLocked)>
+                        <i class="bi bi-hand-thumbs-down-fill"></i>
+                    </button>
+
+                    @if (reply.UserId == User.FindFirstValue(ClaimTypes.NameIdentifier) || User.IsInRole("Admin") || User.IsInRole("Moderator"))
+                    {
+                        <a asp-page="/Replies/Edit" asp-route-id="@reply.Id" class="ms-3 btn btn-sm btn-warning @(disableIfLocked)" >Edit</a>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(reply.EditReason))
+                    {
+                        <span class="ms-3">Edited on @reply.UpdatedOn?.ToString("dd/MM/yyyy HH:mm") (reason: @reply.EditReason)</span>
+                    }
+
+                </div>
+
+                <div class="col-auto d-flex align-items-center">
+                    @if (User.IsInRole("Moderator") && !reply.IsDeleted || User.IsInRole("Admin") && !reply.IsDeleted)
+                    {
+                        <form method="post" asp-page-handler="SoftDeleteReply" asp-route-replyId="@reply.Id" class="me-5"> 
+                            <button class="btn btn-warning btn-sm">Delete Reply</button> 
+                        </form>
+                    }
+                    <div class="report-container" style="display:inline-block;">
+                        <button type="button"
+                                class="btn btn-sm btn-danger report-btn"
+                                data-reply-id="@reply.Id"
+                                data-bs-toggle="modal"
+                                data-bs-target="#reportModal"
+                                @(authVerifier)>
+                            Report <i class="bi bi-megaphone-fill"></i>
+                        </button>
+                    </div>
+                </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        @if(Model.Topic.IsLocked && User.IsInRole("User"))
+        {
+            <div class="alert alert-danger mt-3" role="alert">
+                This topic is locked. No new replies can be posted.
+            </div>
+        }
+        else
+        {
+            <form method="post" id="replyForm" enctype="multipart/form-data">
+                @await Html.PartialAsync("_MentionPartial", "ReplyContent")
+                <label class="form-label mt-2">Attachments
+                @if (!(User.IsInRole("Admin") || User.IsInRole("Moderator")))
+                {
+                        <span class="text-muted small">(Max 2 files allowed)</span>// Backend implementation will enforce this limit for non-moderators/admins
+                }
+                </label>
+                <input asp-for="ReplyAttachments" type="file" class="form-control" multiple accept="audio/*, .json, application/json" />
+
+                <button type="submit" class="btn btn-primary mt-2 mb-2">Reply</button>
+            </form>
+        }
+    }
+    else
+    {
+        <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@HttpContext.Request.Path" class="mb-3 btn btn-outline-primary w-100" role="button">⚠️ Log in to reply to a post</a>
+    }
+
+</div>
+
+<form id="antiforgery-form" method="post">
+    @Html.AntiForgeryToken()
+</form>
+
+<script src="~/js/post.js"></script>
+<script src="~/js/tabs.js"></script>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Existing error toast check
+            const errorMsg = "@Html.Raw(JavaScriptEncoder.Default.Encode(TempData["ErrorMessage"]?.ToString() ?? ""))";
+            if (errorMsg) {
+                showToast(errorMsg, "danger"); // See site.js for showToast function
+            }
+
+            // inject Scroll-to-Reply logic
+            @if (!string.IsNullOrEmpty(scrollToReply))
+            {
+                <text>
+                    const el = document.getElementById("reply-@scrollToReply");
+                    if (el) {
+                        el.scrollIntoView({ behavior: "smooth", block: "center" }); // scroll to the reply
+                        el.style.transition = "background-color 0.6s"; // add transition for smooth effect
+                        el.style.backgroundColor = "rgba(255, 255, 0, 0.25)"; // highlight with a yellow background
+                        setTimeout(() => el.style.backgroundColor = "transparent", 1500); // remove highlight after 1.5 seconds
+                    }
+                </text>
+            }
+        });
+    </script>
+}

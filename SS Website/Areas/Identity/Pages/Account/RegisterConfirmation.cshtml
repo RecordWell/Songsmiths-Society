@@ -1,0 +1,25 @@
+﻿@page
+@model RegisterConfirmationModel
+@{
+    ViewData["Title"] = "Register confirmation";
+}
+
+<h1 style="margin-top: 60px;">@ViewData["Title"]</h1>
+<div class="row" style="margin-top: 30px;">
+    <div class="col-12">
+        @{
+            if (@Model.DisplayConfirmAccountLink)
+            {
+        <p>
+            This app does not currently have a real email sender registered, Contact the web developer for support.
+        </p>
+            }
+            else
+            {
+        <h3>
+                Please check your email to confirm your account.
+        </h3>
+            }
+        }
+    </div>
+</div>

@@ -1,0 +1,63 @@
+﻿@page
+@using SS_Website.ViewComponents
+@model SS_Website.Pages.Moderator.Admin.ManageUserRolesModel
+@inject ColorComponent ColorComponent;
+@{
+}
+<div class="col-8" style="margin-top: 70px">
+    <h1 class="pb-3">Manage User Roles</h1>
+
+    <form method="get" class="mb-4">
+        <input type="text"
+               name="Search"
+               value="@Model.Search"
+               class="form-control"
+               placeholder="Search username or display name..." /> @* search bar for the name *@
+
+        <button class="btn btn-primary mt-2">Search</button>
+    </form>
+    <hr />
+    @if (Model.FoundUsers.Any())
+    {
+        <form method="post">
+            <input type="hidden" name="Search" value="@Model.Search" />
+
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Display Name</th>
+                        <th>Role</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model.FoundUsers)
+                    {
+                        var roleClass = await ColorComponent.GetNameColorClassAsync(user);
+
+                        <tr>
+                            <td style="width: 40%"><span class="@roleClass">@user.UserName</span></td>
+                            <td style="width: 40%"><span class="@roleClass">@user.DisplayName</span></td>
+                            <td class="@roleClass" style="width: 20%">
+                                <select name="SelectedRole_@user.Id" class="form-select bg-dark text-white">
+                                    @foreach (var role in Model.AllRoles ?? new List<string>())
+                                    {
+                                        <option value="@role" selected="@(Model.UserRoles[user.Id] == role)">
+                                            @role
+                                        </option>
+                                    }
+                                </select>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <button class="btn btn-success">Save</button>
+        </form>
+    }
+    else if (!string.IsNullOrWhiteSpace(Model.Search))
+    {
+        <div class="alert alert-danger">No users found.</div>
+    }
+</div>

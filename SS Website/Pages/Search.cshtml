@@ -1,0 +1,93 @@
+﻿@page
+@using SS_Website.ViewComponents
+@model SS_Website.Pages.SearchModel
+@inject SS_Website.ViewComponents.ColorComponent RoleComponent
+@{
+}
+
+<h1 style="margin-top:70px">Search results for "@Model.Query"</h1>
+<hr />
+@if (Model.Mode == "users")
+{
+    <h3>Users</h3>
+    @foreach (var user in Model.UserResults)
+    {
+        <div class="card mb-2">
+            <div class="row card-body">
+                <div class="col-1">
+                    <img src="@user.ProfileUrl" alt="Avatar" class="rounded-1 me-2" style="width:75px; height:75px; object-fit:cover; vertical-align:middle;" />
+                </div>
+                <div class="col-11">
+                    <h5>
+                    <a asp-page="/Profile" asp-route-userName="@user.UserName" class="@await RoleComponent.GetNameColorClassAsync(user) text-decoration-none">
+                        @user.DisplayName (@user.UserName)
+                        </a>
+                    </h5>
+                    <h6>
+                        <span>@user.MemberTitle</span>
+                    </h6>
+                </div>
+            </div>
+        </div>
+    }
+}
+else
+{
+    <h3>Topics</h3>
+    @foreach (var topic in Model.TopicResults)
+    {
+    <div class="card mb-3">
+        <div class="card-body d-flex">
+            <div class="col-1">
+                <img src="@topic.User?.ProfileUrl" alt="Avatar" class="rounded-1 me-2" style="width:75px; height:75px; object-fit:cover; vertical-align:middle;" />
+            </div>
+            <div>
+                <h5>
+                    Topic: @if (Model.Mode == "topic")
+                    {
+                        @Html.Raw(Model.Highlight(topic.Title, Model.Query))
+                    }
+                    else
+                    {
+                        @topic.Title
+                    }
+                    @if (topic.IsLocked)
+                    {
+                        <span class="badge bg-danger text-dark"> Locked <i class="bi bi-lock-fill"></i></span>
+                    }
+                    @if (topic.IsDeleted)
+                    {
+                        <span class="text-danger">[DELETED]</span>
+                    }
+                </h5>
+                <h6>
+                    <a asp-page="/Profile" asp-route-userName="@topic.User?.UserName" class="@await RoleComponent.GetNameColorClassAsync(topic.User) text-decoration-none">
+                        @topic.User?.DisplayName
+                    </a>
+                    • <span class="badge @RoleComponent.GetTagColorClass(topic.Tag.Name)">
+                        @topic.Tag.Name
+                    </span>
+                </h6>
+                <p>
+                    @{
+                        // Generate the content preview snippet
+                        var preview = topic.Content.Length > 150
+                        ? topic.Content.Substring(0, 150) + "..."
+                        : topic.Content;
+
+                        // Mode is "content" so Highlight the preview snippet text
+                        var finalContentDisplay = Model.Mode == "content"
+                        ? Model.Highlight(preview, Model.Query)
+                        : preview;
+                    }
+
+                    @* Render out the raw content (safe because it's managed by teh highlight method) *@
+                    @Html.Raw(finalContentDisplay)
+                </p>
+                
+            </div>
+            <a href="/Post/@topic.Id/@topic.Slug" class="stretched-link"></a>
+        </div>
+    </div>
+    }
+}
