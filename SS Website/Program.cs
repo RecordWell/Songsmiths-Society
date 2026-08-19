@@ -95,7 +95,7 @@ async Task SeedUserAsync(IServiceProvider services, IConfiguration configuration
     }
 }
 
-builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(connectionString)); // This line registers the ApplicationDbContext with the dependency injection container and configures it to use SQL Server with the specified connection string. This allows the application to interact with the database using Entity Framework Core.
+builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlite(connectionString)); // This line registers the ApplicationDbContext with the dependency injection container and configures it to use SQL Server with the specified connection string. This allows the application to interact with the database using Entity Framework Core.
 
 builder.Services.AddDefaultIdentity<SS_WebsiteUser>(options =>
 {
