@@ -163,12 +163,13 @@ var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    await db.Database.MigrateAsync();
+
     await SeedRolesAsync(scope.ServiceProvider);
     await SeedTagsAsync(scope.ServiceProvider); 
     await SeedUserAsync(scope.ServiceProvider, app.Configuration);
 
-    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    db.Database.Migrate();
 }
 
 // Configure the HTTP request pipeline.
