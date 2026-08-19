@@ -9,7 +9,7 @@
     <div class="col">
     @foreach (var topic in Model.DeletedTopics)
     {
-        var user = topic.User;
+        var user = topic.User ?? new SS_Website.Areas.Identity.Data.SS_WebsiteUser();
         var roleClass = await RoleComponent.GetNameColorClassAsync(topic.User);
         var tagClass = RoleComponent.GetTagColorClass(topic.Tag.Name);
 
@@ -56,12 +56,13 @@
     <div class="col">
     @foreach (var reply in Model.DeletedReplies)
     {
-        var user = reply.User;
+        var user = reply.User ?? new SS_Website.Areas.Identity.Data.SS_WebsiteUser();
         var roleClass = await RoleComponent.GetNameColorClassAsync(reply.User);
-        var tagClass = RoleComponent.GetTagColorClass(reply.Topic.Tag.Name);
+        var replyTopic = reply.Topic ?? new SS_Website.Models.TopicModel();
+        var tagClass = RoleComponent.GetTagColorClass(replyTopic.Tag.Name);
 
         <div class="card m-2 mt-3 mb-3 p-3 align-content-center">
-            <h5 class="card-title">Reply to topic: @reply.Topic.Title</h5>
+            <h5 class="card-title">Reply to topic: @replyTopic.Title</h5>
 
             @* subtitle; username, tag, date *@
             <h6 class="card-subtitle mb-2">
@@ -72,7 +73,7 @@
                     @user.DisplayName
                 </a>
                 <span>
-                    • <span class="badge @tagClass">@reply.Topic.Tag.Name</span>
+                    • <span class="badge @tagClass">@replyTopic.Tag.Name</span>
                 </span>
                 <span>
                     • <span class="text-body-secondary">@reply.CreatedAt</span>

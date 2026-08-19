@@ -4,6 +4,7 @@
 
 @{
     ViewData["Title"] = "Edit";
+    var topicModel = Model.Topic ?? new SS_Website.Models.TopicModel();
 }
 
 <h1 style="margin-top: 70px">Edit Topic</h1>
@@ -36,10 +37,10 @@
 
             <h5>Attachments</h5>
 
-            @if (Model.Topic?.TopicAttachments?.Any() ?? false)
+            @if (topicModel.TopicAttachments?.Any() == true)
             {
                 <ul class="list-group mb-3">
-                    @foreach (var file in Model.Topic.TopicAttachments)
+                    @foreach (var file in topicModel.TopicAttachments)
                     {
                         <li class="list-group-item d-flex justify-content-between align-items-center">
                             <a href="@file.FilePath" target="_blank">@file.FileName</a>
@@ -60,7 +61,7 @@
             <hr class="border-secondary my-3" />
             <div class="d-flex form-group mb-2">
                 <input type="submit" value="Save" class="btn btn-primary" />
-                <a class="btn btn-secondary ms-2" href="/Post/@Model.Topic.Id/@Model.Topic.Slug">Cancel</a>
+                <a class="btn btn-secondary ms-2" href="/Post/@topicModel.Id/@topicModel.Slug">Cancel</a>
             </div>
         </form>
     </div>
