@@ -89,7 +89,7 @@ namespace SS_Website.Pages
             // Package the payload with the historical message chain
             var payload = new
             {
-                model = "llama-3.3-70b-versatile",
+                model = "openai/gpt-oss-120b",
                 messages = contextMessages.ToArray(),
                 temperature = 0.4 // controls how random or predicatble AI is
             };
@@ -133,12 +133,12 @@ namespace SS_Website.Pages
 /* 
 Model Deprecation WARNING
 AI companies update their servers frequently. They phase out older models to replace them with newer, faster ones.
-For example, if Meta releases Llama 4 later this year, providers will eventually stop supporting the exact name string "llama-3.3-70b-versatile". If they shut down that specific version, your C# app will send a request, and the cloud will reply with an error saying "Model not found."
+For example, if Meta releases Llama 4 later this year, providers will eventually stop supporting the exact name string "openai/gpt-oss-120b". If they shut down that specific version, your C# app will send a request, and the cloud will reply with an error saying "Model not found."
 ---
 How to handle this easily:
 -If your chatbot suddenly stops responding six months from now, don't panic! Your code isn't broken. You just need to:
 -Log into your cloud console account.
 -Check their documentation to see what the newest flagship model name is.
--Open your Chat.cshtml.cs file, and change that single line model = "llama-3.3-70b-versatile" to the new model string.
+-Open your Chat.cshtml.cs file, and change that single line model = "openai/gpt-oss-120b" to the new model string.
 -Once you swap the string name, your app is instantly resurrected and fully updated! It takes 30 seconds to fix.
 */
