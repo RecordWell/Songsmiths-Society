@@ -166,6 +166,9 @@ using (var scope = app.Services.CreateScope())
     await SeedRolesAsync(scope.ServiceProvider);
     await SeedTagsAsync(scope.ServiceProvider); 
     await SeedUserAsync(scope.ServiceProvider, app.Configuration);
+
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    db.Database.Migrate();
 }
 
 // Configure the HTTP request pipeline.
@@ -204,11 +207,5 @@ app.MapGet("/api/users/search", async (string query, UserManager<SS_WebsiteUser>
 
     return Results.Ok(matchedUsers);
 }); // This API endpoint is for the mention dropdown in the topic/reply editor. When the user types @ followed by some characters, the frontend will call this API to get a list of matching users to display in the dropdown for mentions.
-
-using (var scope = app.Services.CreateScope())
-{
-    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    db.Database.Migrate();
-}
 
 app.Run();
